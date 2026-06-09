@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Погода по городу</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://unpkg.com/vue-router@4/dist/vue-router.global.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 40px 20px;
+    }
+    #app {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    /* Главная */
+    .home h1 { font-size: 2rem; text-align: center; margin-bottom: 8px; }
+    .subtitle { text-align: center; color: #888; margin-bottom: 24px; }
+    .city-list { display: flex; flex-direction: column; gap: 12px; }
+    .city-card {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px 20px; background: white;
+      border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      cursor: pointer; transition: transform 0.15s;
+    }
+    .city-card:hover { transform: translateY(-2px); }
+    .city-icon { font-size: 2rem; }
+    .city-name { font-size: 1.1rem; font-weight: bold; }
+    .city-temp { color: #888; }
+
+    /* Детали */
+    .detail { text-align: center; }
+    .back-btn {
+      display: block; margin-bottom: 24px;
+      background: none; border: none;
+      color: #555; font-size: 1rem; cursor: pointer;
+    }
+    .back-btn:hover { color: #000; }
+    .detail-icon { font-size: 5rem; margin-bottom: 8px; }
+    .detail-name { font-size: 2rem; margin-bottom: 4px; }
+    .detail-temp { font-size: 3rem; font-weight: bold; margin: 8px 0; }
+    .detail-desc { color: #888; margin-bottom: 32px; font-size: 1.1rem; }
+    .stats {
+      display: flex; justify-content: space-around;
+      background: white; border-radius: 12px;
+      padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .stat-label { color: #888; font-size: 0.85rem; margin-bottom: 4px; }
+    .stat-value { font-size: 1.2rem; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <router-view></router-view>
+  </div>
+
+  <script>
+    const { createApp } = Vue
+    const { createRouter, createWebHashHistory } = VueRouter
+
+    const cities = [
+      { name: 'Москва',          temp: 18, desc: 'Переменная облачность', icon: '⛅', humidity: 60, wind: 4, visibility: 10 },
+      { name: 'Санкт-Петербург', temp: 14, desc: 'Дождь',                 icon: '🌧️', humidity: 85, wind: 6, visibility: 5  },
+      { name: 'Иркутск',         temp: 10, desc: 'Ясно',                  icon: '☀️', humidity: 45, wind: 3, visibility: 15 },
+      { name: 'Новосибирск',     temp: 10, desc: 'Снег',                  icon: '❄️', humidity: 90, wind: 8, visibility: 3  },
+      { name: 'Сочи',            temp: 28, desc: 'Солнечно',              icon: '🌞', humidity: 55, wind: 2, visibility: 20 },
+    ]
+
+    const Home = {
+      template: `
+        <div class="home">
+          <h1>🌤 Погода по городу</h1>
+          <p class="subtitle">Выберите город</p>
+          <div class="city-list">
+            <div
+              class="city-card"
+              v-for="city in cities"
+              :key="city.name"
+              @click="$router.push('/city/' + city.name)"
+            >
+              <span class="city-icon">{{ city.icon }}</span>
+              <div>
+                <div class="city-name">{{ city.name }}</div>
+                <div class="city-temp">{{ city.temp }}°C</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+      data() {
+        return { cities }
+      }
+    }
+
+    const CityDetail = {
+      template: `
+        <div class="detail">
+          <button class="back-btn" @click="$router.push('/')">← Назад</button>
+          <div v-if="city">
+            <div class="detail-icon">{{ city.icon }}</div>
+            <div class="detail-name">{{ city.name }}</div>
+            <div class="detail-temp">{{ city.temp }}°C</div>
+            <div class="detail-desc">{{ city.desc }}</div>
+            <div class="stats">
+              <div class="stat">
+                <div class="stat-label">Влажность</div>
+                <div class="stat-value">{{ city.humidity }}%</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Ветер</div>
+                <div class="stat-value">{{ city.wind }} м/с</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Видимость</div>
+                <div class="stat-value">{{ city.visibility }} км</div>
+              </div>
+            </div>
+          </div>
+          <div v-else>Город не найден</div>
+        </div>
+      `,
+      computed: {
+        city() {
+          return cities.find(c => c.name === this.$route.params.name)
+        }
+      }
+    }
+
+    const router = createRouter({
+      history: createWebHashHistory(),
+      routes: [
+        { path: '/', component: Home },
+        { path: '/city/:name', component: CityDetail }
+      ]
+    })
+
+    createApp({ template: '<router-view></router-view>' })
+      .use(router)
+      .mount('#app')
+  </script>
+</body>
+</html>
